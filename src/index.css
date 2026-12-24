@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   ATELIER Design System — Alabaster (Light) & Obsidian (Dark)
+   Apple-inspired minimal studio palette with WCAG AA contrast
+   ============================================================ */
+
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-subtle: #f2f2f5;
+  --surface-elevated: #ffffff;
+  --text-primary: #111113;
+  --text-secondary: #62626a;
+  --text-tertiary: #8e8e98;
+  --border: rgba(17, 17, 19, 0.08);
+  --border-strong: rgba(17, 17, 19, 0.16);
+  --primary: #1d1d1f;
+  --primary-foreground: #fafafa;
+  --accent: #0071e3;
+  --accent-foreground: #ffffff;
+  --ring: #0071e3;
+  --success: #15803d;
+  --success-subtle: rgba(21, 128, 61, 0.1);
+  --warning: #b45309;
+  --warning-subtle: rgba(180, 83, 9, 0.1);
+  --danger: #dc2626;
+  --danger-subtle: rgba(220, 38, 38, 0.1);
+  --glass-bg: rgba(250, 250, 250, 0.78);
+  --glass-border: rgba(17, 17, 19, 0.08);
+  --shadow-studio: 0 24px 60px -28px rgba(17, 17, 19, 0.14), 0 4px 16px -6px rgba(17, 17, 19, 0.05);
+  --shadow-card: 0 10px 30px -18px rgba(17, 17, 19, 0.1), 0 1px 2px rgba(17, 17, 19, 0.04);
+  --shadow-card-hover: 0 28px 60px -24px rgba(17, 17, 19, 0.2), 0 6px 18px -8px rgba(17, 17, 19, 0.08);
+  --studio-radial: radial-gradient(60% 55% at 50% 42%, rgba(255, 255, 255, 0.96) 0%, rgba(242, 242, 245, 0.65) 55%, rgba(250, 250, 250, 0) 100%);
+  --radius: 1rem;
+}
+
+.dark {
+  --bg: #09090b;
+  --surface: #121215;
+  --surface-subtle: #1c1c20;
+  --surface-elevated: #18181c;
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --primary: #f5f5f7;
+  --primary-foreground: #09090b;
+  --accent: #2997ff;
+  --accent-foreground: #09090b;
+  --ring: #2997ff;
+  --success: #4ade80;
+  --success-subtle: rgba(74, 222, 128, 0.14);
+  --warning: #fbbf24;
+  --warning-subtle: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --danger-subtle: rgba(248, 113, 113, 0.14);
+  --glass-bg: rgba(14, 14, 17, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --shadow-studio: 0 28px 70px -28px rgba(0, 0, 0, 0.65), 0 4px 16px -6px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 12px 32px -18px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-card-hover: 0 32px 68px -24px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --studio-radial: radial-gradient(60% 55% at 50% 42%, rgba(44, 44, 52, 0.55) 0%, rgba(18, 18, 22, 0.4) 55%, rgba(9, 9, 11, 0) 100%);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-background: var(--bg);
+  --color-foreground: var(--text-primary);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-muted: var(--surface-subtle);
+  --color-muted-foreground: var(--text-secondary);
+  --color-tertiary: var(--text-tertiary);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.5rem);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+/* Restraint-first glass helper: navbar, 3D viewer pill & modal overlays ONLY */
+.glass-surface {
+  background-color: var(--glass-bg);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.studio-backdrop {
+  background-image: var(--studio-radial);
+}
+
+.shadow-studio {
+  box-shadow: var(--shadow-studio);
+}
+
+.shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+.shadow-card-hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes turntable-3d {
+  0% {
+    transform: rotateY(-12deg) rotateX(2deg) scale(1.04);
+  }
+  50% {
+    transform: rotateY(12deg) rotateX(-2deg) scale(1.04);
+  }
+  100% {
+    transform: rotateY(-12deg) rotateX(2deg) scale(1.04);
+  }
+}
+
+.animate-turntable-3d {
+  animation: turntable-3d 8s ease-in-out infinite;
+}
