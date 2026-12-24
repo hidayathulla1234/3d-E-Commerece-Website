@@ -3,6 +3,10 @@
   publish = "dist"
   functions = "netlify/functions"
 
+[build.environment]
+  # The payment mode is a non-secret setting that also appears in application code.
+  SECRETS_SCAN_OMIT_KEYS = "PAYMENT_MODE"
+
 [functions]
   node_bundler = "esbuild"
 

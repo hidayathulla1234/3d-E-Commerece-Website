@@ -37,7 +37,7 @@ export default async function handler(req: Request): Promise<Response> {
       apiSecret.includes('YOUR_')
     ) {
       return errorResponse(
-        'Cloudinary API keys are not configured in .env yet. You can paste any external/local image URL instead.',
+        'Cloudinary uploads are unavailable until credentials are configured. You can paste an image URL instead.',
         503,
         'CLOUDINARY_NOT_CONFIGURED',
       );
