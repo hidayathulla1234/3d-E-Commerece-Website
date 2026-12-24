@@ -1,6 +1,10 @@
 import type { Config } from '@netlify/functions';
 import { errorResponse, jsonResponse } from './_lib/headers';
-import { getPaymentMode } from './_lib/razorpay';
+import {
+  getPaymentMode,
+  isPlaceholderSecret,
+  isProductionDeploy,
+} from './_lib/razorpay';
 
 export const config: Config = {
   path: '/api/checkout/config',
@@ -12,15 +16,22 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   const paymentMode = getPaymentMode();
+  const isProduction = isProductionDeploy();
+  const mockAllowed = !isProduction;
+
   const keyId = Netlify.env.get('RAZORPAY_KEY_ID')?.trim() || '';
   const keySecret = Netlify.env.get('RAZORPAY_KEY_SECRET')?.trim() || '';
-  const razorpayConfigured = Boolean(
-    keyId && keySecret && !keyId.includes('YOUR_') && !keySecret.includes('YOUR_'),
-  );
+  const razorpayConfigured =
+    !isPlaceholderSecret(keyId) && !isPlaceholderSecret(keySecret);
+
+  const paymentsAvailable =
+    paymentMode === 'razorpay' ? razorpayConfigured : mockAllowed;
 
   return jsonResponse({
     paymentMode,
     razorpayConfigured,
+    mockAllowed,
+    paymentsAvailable,
     keyId: paymentMode === 'razorpay' && razorpayConfigured ? keyId : null,
   });
 }

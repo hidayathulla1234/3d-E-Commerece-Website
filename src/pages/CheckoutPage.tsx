@@ -87,7 +87,15 @@ export function CheckoutPage() {
   useEffect(() => {
     fetchCheckoutConfig()
       .then(setConfig)
-      .catch(() => setConfig({ paymentMode: 'mock', razorpayConfigured: false, keyId: null }));
+      .catch(() =>
+        setConfig({
+          paymentMode: 'mock',
+          razorpayConfigured: false,
+          mockAllowed: false,
+          paymentsAvailable: false,
+          keyId: null,
+        }),
+      );
   }, []);
 
   useEffect(() => {
@@ -200,6 +208,10 @@ export function CheckoutPage() {
       });
 
       if (created.paymentMode === 'mock') {
+        if (config?.mockAllowed === false) {
+          setCheckoutError('Payments are not configured yet. Please try again later.');
+          return;
+        }
         setMockOrder(created);
         return;
       }
@@ -352,6 +364,10 @@ export function CheckoutPage() {
 
   const razorpayMissingKeys =
     config?.paymentMode === 'razorpay' && !config.razorpayConfigured;
+  const mockBlockedInProd =
+    config?.paymentMode === 'mock' && config.mockAllowed === false;
+  const paymentsBlocked =
+    razorpayMissingKeys || mockBlockedInProd || config?.paymentsAvailable === false;
 
   return (
     <>
@@ -373,6 +389,19 @@ export function CheckoutPage() {
               : 'Test Payment (Mock Mode)'}
           </Badge>
         </div>
+
+        {mockBlockedInProd && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-2xl border border-danger/30 bg-danger-subtle px-4 py-3 text-sm text-danger"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <strong>Payments not configured yet.</strong> Online checkout is disabled on
+              this production site until Razorpay keys are configured on the server.
+            </div>
+          </div>
+        )}
 
         {razorpayMissingKeys && (
           <div
@@ -583,7 +612,7 @@ export function CheckoutPage() {
               type="button"
               size="lg"
               className="w-full"
-              disabled={submitting || !selectedAddressId || razorpayMissingKeys}
+              disabled={submitting || !selectedAddressId || paymentsBlocked}
               onClick={() => void handlePlaceOrder()}
             >
               {submitting ? (
@@ -591,7 +620,11 @@ export function CheckoutPage() {
               ) : (
                 <CreditCard className="h-4 w-4" />
               )}
-              {config?.paymentMode === 'razorpay' ? 'Pay with Razorpay' : 'Continue to Test Payment'}
+              {paymentsBlocked
+                ? 'Payments Not Configured'
+                : config?.paymentMode === 'razorpay'
+                  ? 'Pay with Razorpay'
+                  : 'Continue to Test Payment'}
               <ArrowRight className="h-4 w-4" />
             </Button>
 

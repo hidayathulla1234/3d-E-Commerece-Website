@@ -14,6 +14,8 @@ export interface OrderWithDetails extends OrderRow {
 export interface CheckoutConfigResponse {
   paymentMode: 'mock' | 'razorpay';
   razorpayConfigured: boolean;
+  mockAllowed?: boolean;
+  paymentsAvailable?: boolean;
   keyId: string | null;
 }
 

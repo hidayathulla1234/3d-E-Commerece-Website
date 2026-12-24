@@ -16,6 +16,30 @@ export function getPaymentMode(): PaymentMode {
   return raw === 'razorpay' ? 'razorpay' : 'mock';
 }
 
+/**
+ * Returns true only on Netlify production deployments (CONTEXT=production).
+ * Mock payments are permitted strictly in local dev or deploy previews.
+ */
+export function isProductionDeploy(): boolean {
+  const context = (Netlify.env.get('CONTEXT') || '').trim().toLowerCase();
+  return context === 'production';
+}
+
+export function isPlaceholderSecret(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  const lower = trimmed.toLowerCase();
+  return lower.includes('your_') || lower.includes('placeholder');
+}
+
+function assertMockAllowedInCurrentContext(): void {
+  if (isProductionDeploy()) {
+    throw new PaymentConfigError(
+      'Payments are not configured yet for production. Please contact the store administrator.',
+    );
+  }
+}
+
 export function signHmacSha256Hex(payload: string, secret: string): string {
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
 }
@@ -57,6 +81,7 @@ export async function createProviderOrder(params: {
   const mode = getPaymentMode();
 
   if (mode === 'mock') {
+    assertMockAllowedInCurrentContext();
     const providerOrderId = `mock_order_${crypto.randomUUID().replace(/-/g, '').slice(0, 18)}`;
     const providerPaymentId = `mock_pay_${crypto.randomUUID().replace(/-/g, '').slice(0, 18)}`;
     const signature = signHmacSha256Hex(
@@ -78,7 +103,7 @@ export async function createProviderOrder(params: {
   const keyId = Netlify.env.get('RAZORPAY_KEY_ID')?.trim() || '';
   const keySecret = Netlify.env.get('RAZORPAY_KEY_SECRET')?.trim() || '';
 
-  if (!keyId || !keySecret || keyId.includes('YOUR_') || keySecret.includes('YOUR_')) {
+  if (isPlaceholderSecret(keyId) || isPlaceholderSecret(keySecret)) {
     throw new PaymentConfigError(
       'Razorpay mode is enabled, but RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is not configured on the server.',
     );
@@ -124,6 +149,7 @@ export function verifyCheckoutSignature(params: {
   const payload = `${params.providerOrderId}|${params.providerPaymentId}`;
 
   if (mode === 'mock') {
+    assertMockAllowedInCurrentContext();
     const expected = signHmacSha256Hex(payload, getMockSigningSecret());
     return {
       valid: timingSafeEqualHex(expected, params.signature),
@@ -132,7 +158,7 @@ export function verifyCheckoutSignature(params: {
   }
 
   const keySecret = Netlify.env.get('RAZORPAY_KEY_SECRET')?.trim() || '';
-  if (!keySecret || keySecret.includes('YOUR_')) {
+  if (isPlaceholderSecret(keySecret)) {
     throw new PaymentConfigError(
       'Razorpay mode is enabled, but RAZORPAY_KEY_SECRET is not configured on the server.',
     );
@@ -150,7 +176,7 @@ export function verifyRazorpayWebhookSignature(
   signatureHeader: string,
 ): boolean {
   const webhookSecret = Netlify.env.get('RAZORPAY_WEBHOOK_SECRET')?.trim() || '';
-  if (!webhookSecret || webhookSecret.includes('YOUR_')) {
+  if (isPlaceholderSecret(webhookSecret)) {
     throw new PaymentConfigError('RAZORPAY_WEBHOOK_SECRET is not configured on the server.');
   }
   const expected = signHmacSha256Hex(rawBody, webhookSecret);
